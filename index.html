@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>J.A.R.V.I.S. Mobile</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #000; color: #00f0ff;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-bottom: 1px solid rgba(0,240,255,0.25);
+      gap: 8px;
+    }
+    .brand { font-weight: 700; letter-spacing: 2px; font-size: 14px; }
+    .actions { display: flex; gap: 6px; }
+    button {
+      background: rgba(0,240,255,0.12); color: #00f0ff;
+      border: 1px solid rgba(0,240,255,0.45); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; font-weight: 600;
+    }
+    button:active { background: rgba(0,240,255,0.28); }
+    main {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 18px; gap: 16px;
+    }
+    .orb {
+      width: 128px; height: 128px; border-radius: 50%;
+      border: 2px solid #00f0ff;
+      box-shadow: 0 0 24px rgba(0,240,255,0.35), inset 0 0 20px rgba(0,240,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .orb.active {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px rgba(0,240,255,0.8), inset 0 0 28px rgba(0,240,255,0.45);
+    }
+    #status { font-size: 12px; opacity: 0.85; letter-spacing: 1px; }
+    #reply {
+      width: 100%; max-width: 540px; max-height: 36vh; overflow-y: auto;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(0,240,255,0.2);
+      border-radius: 12px; padding: 12px; color: #e8fbff; font-size: 14px; line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .controls { display: flex; gap: 10px; width: 100%; max-width: 540px; }
+    .controls input {
+      flex: 1; background: #0c1216; color: #fff;
+      border: 1px solid rgba(0,240,255,0.35); border-radius: 8px; padding: 10px 12px; font-size: 14px;
+    }
+    dialog {
+      background: #0a1014; color: #e8fbff; border: 1px solid #00f0ff;
+      border-radius: 12px; padding: 16px; width: 92%; max-width: 420px;
+    }
+    dialog label { display: block; font-size: 12px; margin-top: 10px; color: #00f0ff; }
+    dialog input {
+      width: 100%; margin-top: 4px; padding: 9px; border-radius: 8px;
+      border: 1px solid rgba(0,240,255,0.4); background: #000; color: #fff;
+    }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">J.A.R.V.I.S.</div>
+    <div class="actions">
+      <button id="btnVoice" type="button">VOZ: ON</button>
+      <button id="btnConfig" type="button">CONFIG</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="orb" class="orb">ONLINE</div>
+    <div id="status">PRONTO</div>
+    <div id="reply">Configure sua chave Gemini em CONFIG para começar.</div>
+
+    <div class="controls">
+      <input id="promptInput" type="text" placeholder="Digite ou fale com o J.A.R.V.I.S...." />
+      <button id="btnSend" type="button">ENVIAR</button>
+      <button id="btnMic" type="button">FALAR</button>
+    </div>
+  </main>
+
+  <dialog id="cfgDialog">
+    <form method="dialog">
+      <strong>Configuração</strong>
+      <label for="apiKeyInput">Chave Gemini API (localStorage)</label>
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Cole sua chave..." />
+      <label for="modelInput">Modelo</label>
+      <input id="modelInput" type="text" value="gemini-3.5-flash-lite" />
+      <div class="dialog-actions">
+        <button id="btnCancelCfg" type="button">Cancelar</button>
+        <button id="btnSaveCfg" type="button">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const KEY_STORAGE = "jarvis_gemini_key";
+    const MODEL_STORAGE = "jarvis_gemini_model";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+    const orbEl = document.getElementById("orb");
+    const statusEl = document.getElementById("status");
+    const replyEl = document.getElementById("reply");
+    const inputEl = document.getElementById("promptInput");
+    const btnVoice = document.getElementById("btnVoice");
+    const btnMic = document.getElementById("btnMic");
+    const btnSend = document.getElementById("btnSend");
+    const btnConfig = document.getElementById("btnConfig");
+    const cfgDialog = document.getElementById("cfgDialog");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelInput = document.getElementById("modelInput");
+
+    let voiceEnabled = true;
+
+    function pulse(active) {
+      orbEl.classList.toggle("active", Boolean(active));
+    }
+
+    function speak(text) {
+      if (!voiceEnabled) return;
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "SEM TTS";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "pt-BR";
+      utter.onstart = () => pulse(true);
+      utter.onend = () => pulse(false);
+      utter.onerror = () => pulse(false);
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function askGemini(text) {
+      const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
+      const model = (localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      if (!apiKey) {
+        replyEl.textContent = "Chave não configurada. Abra CONFIG e salve sua chave Gemini.";
+        return;
+      }
+
+      statusEl.textContent = "PROCESSANDO";
+      pulse(true);
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sem resposta.";
+        replyEl.textContent = answer;
+        statusEl.textContent = "PRONTO";
+        speak(answer);
+      } catch (err) {
+        statusEl.textContent = "ERRO API";
+        replyEl.textContent = `Falha na requisição: ${err.message}`;
+      } finally {
+        pulse(false);
+      }
+    }
+
+    btnVoice.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      btnVoice.textContent = voiceEnabled ? "VOZ: ON" : "VOZ: OFF";
+      if (!voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    btnSend.addEventListener("click", () => {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = "";
+      askGemini(text);
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") btnSend.click();
+    });
+
+    btnConfig.addEventListener("click", () => {
+      apiKeyInput.value = localStorage.getItem(KEY_STORAGE) || "";
+      modelInput.value = localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL;
+      cfgDialog.showModal();
+    });
+
+    document.getElementById("btnCancelCfg").addEventListener("click", () => cfgDialog.close());
+    document.getElementById("btnSaveCfg").addEventListener("click", () => {
+      localStorage.setItem(KEY_STORAGE, apiKeyInput.value.trim());
+      localStorage.setItem(MODEL_STORAGE, (modelInput.value || DEFAULT_MODEL).trim());
+      cfgDialog.close();
+      statusEl.textContent = "CONFIG SALVA";
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    btnMic.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        statusEl.textContent = "ERRO MIC";
+        replyEl.textContent = "Reconhecimento de voz não suportado neste navegador.";
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = "pt-BR";
+      rec.interimResults = false;
+      rec.onstart = () => {
+        statusEl.textContent = "OUVINDO";
+        pulse(true);
+      };
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        inputEl.value = transcript;
+        askGemini(transcript);
+      };
+      rec.onerror = (event) => {
+        pulse(false);
+        statusEl.textContent = "ERRO MIC";
+        replyEl.textContent = `Erro no microfone: ${event.error}`;
+      };
+      rec.onend = () => pulse(false);
+      try {
+        rec.start();
+      } catch (e) {
+        pulse(false);
+        statusEl.textContent = "ERRO MIC";
+        replyEl.textContent = `Não foi possível iniciar o microfone: ${e.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
