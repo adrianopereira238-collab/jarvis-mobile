@@ -400,7 +400,6 @@
             voices.find(function (v) { return /^pt/i.test(v.lang); });
           if (malePtVoice) utter.voice = malePtVoice;
           utter.rate = 1.32;
-          utter.rate = 1.18;
           utter.pitch = 0.85;
           utter.onerror = function (ev) {
             setStatus("Falha TTS: " + (ev.error || "sem áudio"));
