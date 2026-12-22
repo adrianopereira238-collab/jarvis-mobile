@@ -565,11 +565,17 @@ utter.onend = function () {
             ":generateContent?key=" +
             encodeURIComponent(key);
 
-          const response = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
+         const userName = (readStore("jarvis_user_name", "") || "").trim() || "SENHOR ADRIANO";
+      const systemPrompt = "És o J.A.R.V.I.S. Trata sempre o utilizador como " + userName + ".";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
 
           const data = await response.json();
           if (!response.ok) {
