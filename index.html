@@ -445,7 +445,10 @@
         if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
         try {
           const synth = window.speechSynthesis;
-          const utter = new SpeechSynthesisUtterance(text);
+          const spokenText = String(text || "")
+     .replace(/J\.?\s*A\.?\s*R\.?\s*V\.?\s*I\.?\s*S\.?/gi, "Jarvis")
+     .replace(/\bJARVIS\b/gi, "Jarvis");
+          const utter = new SpeechSynthesisUtterance(spokenText);
           const voices = synth.getVoices ? synth.getVoices() : [];
           const malePtVoice =
             voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|microsoft)/i.test(v.name); }) ||
