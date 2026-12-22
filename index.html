@@ -394,13 +394,13 @@
           const synth = window.speechSynthesis;
           const utter = new SpeechSynthesisUtterance(text);
           const voices = synth.getVoices ? synth.getVoices() : [];
-          const ptVoice =
-            voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang); }) ||
+          const malePtVoice =
+            voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|microsoft)/i.test(v.name); }) ||
             voices.find(function (v) { return /^pt/i.test(v.lang); });
-          if (ptVoice) utter.voice = ptVoice;
+          if (malePtVoice) utter.voice = malePtVoice;
           utter.lang = "pt-BR";
-          utter.rate = 1;
-          utter.pitch = 1;
+          utter.rate = 1.18;
+          utter.pitch = 0.85;
           utter.onerror = function (ev) {
             setStatus("Falha TTS: " + (ev.error || "sem áudio"));
           };
