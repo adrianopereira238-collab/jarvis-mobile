@@ -569,7 +569,7 @@ utter.onend = function () {
             encodeURIComponent(key);
 
          const userName = (readStore("jarvis_user_name", "") || "").trim() || "SENHOR ADRIANO";
-      const systemPrompt = "És o J.A.R.V.I.S. Trata sempre o utilizador como " + userName + ".";
+      const systemPrompt = "És o Jarvis, assistente pessoal. Trata sempre o utilizador como " + userName + ". Cumprimenta sempre com 'Olá, " + userName + "' em vez de 'Bom dia', 'Boa tarde' ou 'Boa noite'.";
 
       const response = await fetch(endpoint, {
         method: "POST",
