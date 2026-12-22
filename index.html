@@ -180,10 +180,13 @@
     .hud-ring.speaking .ring-outer { animation-duration: 5s; }
 .hud-ring.speaking .ring-mid { animation-duration: 3.5s; }
 .hud-ring.speaking .ring-arcs { animation-duration: 1.8s; }
-.hud-ring.speaking .core-circle { animation: pulseSpeak 0.65s ease-in-out infinite alternate; }
-@keyframes pulseSpeak {
-  from { transform: scale(1); }
-  to   { transform: scale(1.08); }
+.hud-ring.speaking .core-circle { animation: coreZigZagSpeak 0.55s ease-in-out infinite; }
+@keyframes coreZigZagSpeak {
+  0%   { transform: translateX(0)    scale(1);    }
+  25%  { transform: translateX(-7px) scale(1.04); }
+  50%  { transform: translateX(7px)  scale(1.08); }
+  75%  { transform: translateX(-5px) scale(1.03); }
+  100% { transform: translateX(0)    scale(1);    }
 }
 
     .hud-ring.speaking {
