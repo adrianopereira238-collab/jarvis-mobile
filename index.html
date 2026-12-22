@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>J.A.R.V.I.S.</title>
+  <style>
+    :root {
+      --bg: #030a12;
+      --grid: rgba(0, 195, 255, 0.08);
+      --cyan: #00d8ff;
+      --cyan-bright: #6ef0ff;
+      --panel: rgba(4, 18, 30, 0.9);
+      --text: #d9f6ff;
+      --muted: #7ab4c9;
+      --ok: #2ef2a0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
+        radial-gradient(circle at 50% 44%, rgba(0, 180, 255, 0.14) 0%, rgba(3, 10, 18, 0.96) 68%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    .header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--cyan);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      position: relative;
+      z-index: 30;
+      pointer-events: auto;
+      touch-action: manipulation;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(0, 216, 255, 0.5);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    button.active {
+      border-color: var(--cyan-bright);
+      color: var(--cyan-bright);
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .hud-ring {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 8px dashed var(--cyan);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .ring-mid {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 2px dotted rgba(110, 240, 255, 0.72);
+      animation: spinReverse 16s linear infinite;
+    }
+
+    .ring-arcs {
+      position: absolute;
+      inset: 40px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: var(--cyan-bright);
+      border-right-color: var(--cyan);
+      animation: spinFast 8s linear infinite;
+    }
+
+    .core-circle {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 216, 255, 0.18) 0%, rgba(3, 16, 28, 0.95) 74%);
+      border: 2px solid var(--cyan);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .core-name {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--cyan-bright);
+    }
+
+    .core-state {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .core-state.online {
+      color: var(--ok);
+    }
+
+    .listening-label {
+      font-size: 0.88rem;
+      letter-spacing: 0.25em;
+      color: var(--cyan);
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes spinFast { to { transform: rotate(360deg); } }
+
+    .bottom-panel {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-box {
+      background: var(--panel);
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 88px;
+      max-height: 28vh;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(1, 7, 14, 0.85);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #051626;
+      border: 1px solid var(--cyan);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--cyan-bright);
+    }
+
+    .modal label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .modal input, .modal select {
+      background: #020b14;
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body class="notranslate">
+  <div class="app">
+    <header class="header">
+      <div class="title">J.A.R.V.I.S.</div>
+      <div class="toolbar">
+        <button id="btnVoiceToggle" class="active" type="button">VOZ: ON</button>
+        <button id="btnTestVoice" type="button">TESTAR VOZ</button>
+        <button id="btnConfig" type="button">CONFIG</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div id="hudRing" class="hud-ring">
+        <div class="ring-outer"></div>
+        <div class="ring-mid"></div>
+        <div class="ring-arcs"></div>
+        <div class="core-circle">
+          <div class="core-name">J.A.R.V.I.S.</div>
+          <div id="coreState" class="core-state online">ONLINE</div>
+        </div>
+      </div>
+      <div id="listeningLabel" class="listening-label">AGUARDANDO</div>
+    </main>
+
+    <section class="bottom-panel">
+      <div id="statusBox" class="status-box">Chave não configurada. Abra CONFIG e salve sua chave Gemini.</div>
+      <form id="cmdForm" class="composer">
+        <input id="cmdInput" type="text" placeholder="Digite um comando..." autocomplete="off" />
+        <button id="btnSend" type="submit">ENVIAR</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="configModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h2>CONFIGURAÇÃO</h2>
+      <label>
+        Chave da API Gemini
+        <input id="apiKeyField" type="password" placeholder="Cole sua chave API..." autocomplete="off" />
+      </label>
+      <label>
+        Modelo
+        <select id="modelField">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button id="btnListenOnce" type="button">OUVIR</button>
+        <button id="btnCloseModal" type="button">FECHAR</button>
+        <button id="btnSaveConfig" class="active" type="button">SALVAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const memoryStore = {};
+
+      function readStore(key, fallback) {
+        fallback = fallback || "";
+        try {
+          if (window.localStorage) {
+            const val = window.localStorage.getItem(key);
+            return val !== null ? val : fallback;
+          }
+        } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+      }
+
+      function writeStore(key, value) {
+        memoryStore[key] = value;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (_) {}
+      }
+
+      const KEY_STORAGE = "jarvis_gemini_key";
+      const MODEL_STORAGE = "jarvis_gemini_model";
+      const VOICE_STORAGE = "jarvis_voice_enabled";
+
+      const btnVoiceToggle = document.getElementById("btnVoiceToggle");
+      const btnTestVoice = document.getElementById("btnTestVoice");
+      const btnConfig = document.getElementById("btnConfig");
+      const btnListenOnce = document.getElementById("btnListenOnce");
+      const btnCloseModal = document.getElementById("btnCloseModal");
+      const btnSaveConfig = document.getElementById("btnSaveConfig");
+      const configModal = document.getElementById("configModal");
+      const apiKeyField = document.getElementById("apiKeyField");
+      const modelField = document.getElementById("modelField");
+      const statusBox = document.getElementById("statusBox");
+      const coreState = document.getElementById("coreState");
+      const listeningLabel = document.getElementById("listeningLabel");
+      const hudRing = document.getElementById("hudRing");
+      const cmdForm = document.getElementById("cmdForm");
+      const cmdInput = document.getElementById("cmdInput");
+
+      function setStatus(text) {
+        statusBox.textContent = text;
+        statusBox.scrollTop = statusBox.scrollHeight;
+      }
+
+      window.onerror = function (msg, _src, line) {
+        setStatus("Erro JS (linha " + line + "): " + msg);
+      };
+
+      let voiceEnabled = readStore(VOICE_STORAGE, "1") !== "0";
+      let recognition = null;
+      let isListening = false;
+
+      function syncVoiceButton() {
+        btnVoiceToggle.textContent = voiceEnabled ? "VOZ: ON" : "VOZ: OFF";
+        btnVoiceToggle.classList.toggle("active", voiceEnabled);
+      }
+
+      function speak(text, force) {
+        if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
+        try {
+          const synth = window.speechSynthesis;
+          const utter = new SpeechSynthesisUtterance(text);
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const ptVoice =
+            voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang); }) ||
+            voices.find(function (v) { return /^pt/i.test(v.lang); });
+          if (ptVoice) utter.voice = ptVoice;
+          utter.lang = "pt-BR";
+          utter.rate = 1;
+          utter.pitch = 1;
+          utter.onerror = function (ev) {
+            setStatus("Falha TTS: " + (ev.error || "sem áudio"));
+          };
+          if (synth.paused) synth.resume();
+          synth.speak(utter);
+        } catch (err) {
+          setStatus("Erro TTS: " + err.message);
+        }
+      }
+
+      if ("speechSynthesis" in window && window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener("voiceschanged", function () {
+          window.speechSynthesis.getVoices();
+        });
+      }
+
+      function refreshKeyState() {
+        const key = readStore(KEY_STORAGE, "").trim();
+        if (key) {
+          coreState.textContent = "ONLINE";
+          coreState.classList.add("online");
+          setStatus("Sistemas prontos. Chave Gemini carregada.");
+        } else {
+          coreState.textContent = "STANDBY";
+          coreState.classList.remove("online");
+          setStatus("Chave não configurada. Abra CONFIG e salve sua chave Gemini.");
+        }
+      }
+
+      function openModal() {
+        apiKeyField.value = readStore(KEY_STORAGE, "");
+        modelField.value = readStore(MODEL_STORAGE, "gemini-2.5-flash");
+        configModal.classList.add("open");
+        configModal.setAttribute("aria-hidden", "false");
+        setTimeout(function () { apiKeyField.focus(); }, 40);
+      }
+
+      function closeModal() {
+        configModal.classList.remove("open");
+        configModal.setAttribute("aria-hidden", "true");
+      }
+
+      function startListening() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          setStatus("Reconhecimento de voz não suportado neste navegador.");
+          return;
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        recognition = new SpeechRec();
+        recognition.lang = "pt-BR";
+        recognition.interimResults = false;
+
+        recognition.onstart = function () {
+          isListening = true;
+          listeningLabel.textContent = "OUVINDO";
+        };
+
+        recognition.onresult = function (event) {
+          const transcript = event.results[0][0].transcript;
+          cmdInput.value = transcript;
+          sendToGemini(transcript);
+        };
+
+        recognition.onerror = function (event) {
+          setStatus("Erro de voz: " + event.error);
+        };
+
+        recognition.onend = function () {
+          isListening = false;
+          listeningLabel.textContent = "AGUARDANDO";
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          setStatus("Falha ao iniciar microfone: " + err.message);
+        }
+      }
+
+      async function sendToGemini(prompt) {
+        const key = readStore(KEY_STORAGE, "").trim();
+        const model = readStore(MODEL_STORAGE, "gemini-2.5-flash");
+        if (!key) {
+          openModal();
+          setStatus("Chave não configurada. Abra CONFIG e salve sua chave Gemini.");
+          return;
+        }
+
+        listeningLabel.textContent = "PROCESSANDO";
+        setStatus("Você: " + prompt + "\n\nConsultando Gemini...");
+
+        try {
+          const endpoint =
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(model) +
+            ":generateContent?key=" +
+            encodeURIComponent(key);
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error((data.error && data.error.message) || ("HTTP " + response.status));
+          }
+
+          const reply =
+            (data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] &&
+              data.candidates[0].content.parts[0].text) ||
+            "Sem resposta.";
+          setStatus("Você: " + prompt + "\n\nJ.A.R.V.I.S.: " + reply);
+          speak(reply.slice(0, 320), false);
+        } catch (err) {
+          setStatus("Erro na API: " + err.message);
+        } finally {
+          listeningLabel.textContent = "AGUARDANDO";
+        }
+      }
+
+      btnVoiceToggle.addEventListener("click", function () {
+        voiceEnabled = !voiceEnabled;
+        writeStore(VOICE_STORAGE, voiceEnabled ? "1" : "0");
+        syncVoiceButton();
+        setStatus(voiceEnabled ? "Síntese de voz ativada." : "Síntese de voz desativada.");
+      });
+
+      btnTestVoice.addEventListener("click", function () {
+        const msg = "Sistemas de voz operacionais.";
+        setStatus(msg);
+        if (!("speechSynthesis" in window)) {
+          setStatus("TTS não suportado neste ambiente.");
+          return;
+        }
+        speak(msg, true);
+      });
+
+      btnConfig.addEventListener("click", openModal);
+      btnCloseModal.addEventListener("click", closeModal);
+      btnListenOnce.addEventListener("click", function () {
+        closeModal();
+        startListening();
+      });
+
+      configModal.addEventListener("click", function (e) {
+        if (e.target === configModal) closeModal();
+      });
+
+      btnSaveConfig.addEventListener("click", function () {
+        const key = apiKeyField.value.trim();
+        const model = modelField.value;
+        writeStore(KEY_STORAGE, key);
+        writeStore(MODEL_STORAGE, model);
+        closeModal();
+        refreshKeyState();
+        if (key) setStatus("Configuração salva com sucesso.");
+      });
+
+      cmdForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = cmdInput.value.trim();
+        if (!text) return;
+        cmdInput.value = "";
+        sendToGemini(text);
+      });
+
+      hudRing.addEventListener("click", startListening);
+
+      syncVoiceButton();
+      refreshKeyState();
+    })();
+  </script>
+</body>
+</html>
