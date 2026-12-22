@@ -399,7 +399,7 @@
             voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|microsoft)/i.test(v.name); }) ||
             voices.find(function (v) { return /^pt/i.test(v.lang); });
           if (malePtVoice) utter.voice = malePtVoice;
-          utter.lang = "pt-BR";
+          utter.rate = 1.32;
           utter.rate = 1.18;
           utter.pitch = 0.85;
           utter.onerror = function (ev) {
