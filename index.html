@@ -401,7 +401,16 @@
           if (malePtVoice) utter.voice = malePtVoice;
           utter.rate = 1.32;
           utter.pitch = 0.85;
+          utter.onstart = function () {
+  hudRing.classList.add("speaking");
+  listeningLabel.textContent = "FALANDO";
+};
+utter.onend = function () {
+  hudRing.classList.remove("speaking");
+  if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+};
           utter.onerror = function (ev) {
+            hudRing.classList.remove("speaking");
             setStatus("Falha TTS: " + (ev.error || "sem áudio"));
           };
           if (synth.paused) synth.resume();
