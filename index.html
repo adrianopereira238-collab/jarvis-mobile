@@ -184,14 +184,14 @@
     .hud-ring.speaking .ring-outer { animation-duration: 5s; }
 .hud-ring.speaking .ring-mid { animation-duration: 3.5s; }
 .hud-ring.speaking .ring-arcs { animation-duration: 1.8s; }
-.hud-ring.speaking .core-circle { animation: coreZigZagSpeak 0.55s ease-in-out infinite; }
-@keyframes coreZigZagSpeak {
-  0%   { transform: translateX(0)    scale(1);    }
-  25%  { transform: translateX(-7px) scale(1.04); }
-  50%  { transform: translateX(7px)  scale(1.08); }
-  75%  { transform: translateX(-5px) scale(1.03); }
-  100% { transform: translateX(0)    scale(1);    }
-}
+.hud-ring.speaking .core-circle { animation: coreSnakeSpeak 1.4s ease-in-out infinite; transform-origin: center; }
+   @keyframes coreSnakeSpeak {
+     0%   { transform: rotate(0deg)   scaleX(1.06) scaleY(0.94); border-radius: 46% 54% 48% 52%; }
+     25%  { transform: rotate(90deg)  scaleX(0.94) scaleY(1.07); border-radius: 54% 46% 52% 48%; }
+     50%  { transform: rotate(180deg) scaleX(1.07) scaleY(0.93); border-radius: 47% 53% 54% 46%; }
+     75%  { transform: rotate(270deg) scaleX(0.95) scaleY(1.06); border-radius: 53% 47% 46% 54%; }
+     100% { transform: rotate(360deg) scaleX(1.06) scaleY(0.94); border-radius: 46% 54% 48% 52%; }
+   }
 
     .hud-ring.speaking {
   position: relative;
