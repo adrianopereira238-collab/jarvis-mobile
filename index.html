@@ -800,18 +800,8 @@ let speechQueueId = 0;
         try { recognition.start(); } catch (e) {}
       }
     }, 600);
-  }
-};
-          isListening = false;
-          listeningLabel.textContent = isSpeaking ? "FALANDO" : "AGUARDANDO";
-        };
+  };
 
-        try {
-          recognition.start();
-        } catch (err) {
-          setStatus("Falha ao iniciar microfone: " + err.message);
-        }
-      }
 
       function buildContents(prompt) {
         const contents = chatHistory.map(function (item) {
