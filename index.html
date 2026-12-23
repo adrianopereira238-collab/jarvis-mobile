@@ -928,7 +928,8 @@ let speechQueueId = 0;
       const text = cmdInput.value.trim();
       if (!text) return;
       cmdInput.value = "";
-      if (typeof handleLocalJarvisCommand === "function" && handleLocalJarvisCommand(text)) return;
+      const localFn = window.handleLocalJarvisCommand || (typeof handleLocalJarvisCommand === "function" ? handleLocalJarvisCommand : null);
+if (localFn && localFn(text)) return;
       sendToGemini(text);
     });
       
