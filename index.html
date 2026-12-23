@@ -233,7 +233,24 @@
       white-space: pre-wrap;
       display: block;
     }
-
+#statusBox.hidden,
+      .status-box.hidden {
+        display: none !important;
+      }
+      .log-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 6px;
+      }
+      .btn-log {
+        background: transparent;
+        color: #7ad7f0;
+        border: 1px solid rgba(122, 215, 240, 0.35);
+        padding: 4px 10px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
     .composer {
       display: flex;
       gap: 8px;
