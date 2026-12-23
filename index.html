@@ -582,7 +582,7 @@
         statusBox.textContent = text;
         statusBox.scrollTop = statusBox.scrollHeight;
       }
-window.jarvisSetStatus = setStatus;
+
       window.onerror = function (msg, _src, line) {
         setStatus("Erro JS (linha " + line + "): " + msg);
       };
@@ -678,7 +678,7 @@ let speechQueueId = 0;
         window.speechSynthesis.addEventListener("voiceschanged", function () {
           window.speechSynthesis.getVoices();
         });
-    window.jarvisSpeak = speak;
+      }
 
       function refreshKeyState() {
         const key = readStore(KEY_STORAGE, "").trim();
@@ -768,9 +768,7 @@ let speechQueueId = 0;
         recognition.onresult = function (event) {
           const transcript = event.results[0][0].transcript;
           cmdInput.value = transcript;
-        const localFn = window.handleLocalJarvisCommand;
-if (localFn && localFn(transcript)) return;
-sendToGemini(transcript);  
+          sendToGemini(transcript);
         };
 
         recognition.onerror = function (event) {
@@ -924,17 +922,13 @@ sendToGemini(transcript);
         if (key) setStatus("Configuração salva com sucesso.");
       });
 
-      
-    cmdForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const text = cmdInput.value.trim();
-      if (!text) return;
-      cmdInput.value = "";
-      const localFn = window.handleLocalJarvisCommand || (typeof handleLocalJarvisCommand === "function" ? handleLocalJarvisCommand : null);
-if (localFn && localFn(text)) return;
-      sendToGemini(text);
-    });
-      
+      cmdForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = cmdInput.value.trim();
+        if (!text) return;
+        cmdInput.value = "";
+        sendToGemini(text);
+      });
 
       hudRing.addEventListener("click", startListening);
 
@@ -947,130 +941,25 @@ if (localFn && localFn(text)) return;
         const hidden = statusBox.classList.contains("hidden");
         btnToggleLog.textContent = hidden ? "MOSTRAR LOG" : "OCULTAR LOG";
       }
-  if (btnToggleLog && statusBox) {
-  statusBox.classList.add("hidden");
-  syncLogButton();
-  btnToggleLog.addEventListener("click", function () {
-    statusBox.classList.toggle("hidden");
-    syncLogButton();
-    if (!statusBox.classList.contains("hidden")) {
-      statusBox.scrollTop = statusBox.scrollHeight;
-    }
-  });
-}
-
-const REMINDER_STORAGE_KEY = "jarvis_active_reminder_v1";
-let localReminderTimeout = null;
-
-function clearJarvisReminder(silent) {
-  if (localReminderTimeout) {
-    clearTimeout(localReminderTimeout);
-    localReminderTimeout = null;
-  }
-  localStorage.removeItem(REMINDER_STORAGE_KEY);
-  if (!silent && typeof setStatus === "function") setStatus("[LEMBRETE] Cancelado.");
-}
-
-function triggerJarvisReminder(item) {
-  clearJarvisReminder(true);
-  const texto = `Atenção Adriano, às ${item.timeStr}: ${item.msg}.`;
-  if (typeof setStatus === "function") setStatus(`[LEMBRETE] ${item.timeStr} — ${item.msg}`);
-  if (typeof timerPill !== "undefined" && timerPill) timerPill.textContent = `LEMBRETE ${item.timeStr}`;
-  if (typeof speak === "function" && window.voiceEnabled !== false) {
-    speak(texto);
-  }
-}
-
-function scheduleReminderCheck(item) {
-  if (localReminderTimeout) clearTimeout(localReminderTimeout);
-  const delay = item.endTime - Date.now();
-  if (delay <= 0) {
-    triggerJarvisReminder(item);
-    return;
-  }
-  localReminderTimeout = setTimeout(() => triggerJarvisReminder(item), Math.min(delay, 2147483647));
-}
-
-function setJarvisReminder(hour, minute, msg) {
-  const now = new Date();
-  const target = new Date(now);
-  target.setHours(hour, minute, 0, 0);
-  if (target.getTime() <= now.getTime()) {
-    target.setDate(target.getDate() + 1);
-  }
-  const timeStr = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-  const item = { endTime: target.getTime(), timeStr, msg };
-  localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(item));
-  scheduleReminderCheck(item);
-  if (typeof setStatus === "function") setStatus(`[LEMBRETE] Marcado para ${timeStr}: ${msg}`);
-  if (typeof speak === "function" && window.voiceEnabled !== false) {
-    speak(`Lembrete marcado para ${timeStr}.`);
-  }
-}
-
-function checkPendingJarvisReminder() {
-  try {
-    const raw = localStorage.getItem(REMINDER_STORAGE_KEY);
-    if (!raw) return;
-    const item = JSON.parse(raw);
-    if (!item || !item.endTime) return;
-    if (Date.now() >= item.endTime) {
-      triggerJarvisReminder(item);
-    } else {
-      scheduleReminderCheck(item);
-    }
-  } catch (_) {}
-}
-
-window.handleLocalJarvisCommand = function(text) {
-  const lower = String(text || "").trim().toLowerCase();
-
-  const remindMatch = lower.match(/^(?:lembrar|lembrete|avisar)(?:\s+(?:as|às|para))?\s+(\d{1,2})(?::|h)(\d{2})?\s+(.+)$/);
-  if (remindMatch) {
-    const h = parseInt(remindMatch[1], 10);
-    const m = remindMatch[2] ? parseInt(remindMatch[2], 10) : 0;
-    const msg = remindMatch[3].trim();
-    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
-      setJarvisReminder(h, m, msg);
-      return true;
-    }
-  }
-
-  if (lower === "cancelar lembrete") {
-    clearJarvisReminder(false);
-    return true;
-  }
-
-  return false;
-};
-
-document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) {
-    try {
-      const raw = localStorage.getItem("jarvis_active_reminder_v1");
-      if (raw) {
-        const item = JSON.parse(raw);
-        if (item && item.endTime) scheduleReminderCheck(item);
+      if (btnToggleLog && statusBox) {
+        statusBox.classList.add("hidden");
+        syncLogButton();
+        btnToggleLog.addEventListener("click", function () {
+          statusBox.classList.toggle("hidden");
+          syncLogButton();
+          if (!statusBox.classList.contains("hidden")) {
+            statusBox.scrollTop = statusBox.scrollHeight;
+          }
+        });
       }
-    } catch (_) {}
-  }
-});
-window.addEventListener("focus", function () {
-  try {
-    const raw = localStorage.getItem("jarvis_active_reminder_v1");
-    if (raw) {
-      const item = JSON.parse(raw);
-      if (item && item.endTime) scheduleReminderCheck(item);
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
-  } catch (_) {}
-});
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
-  });
-}
-
-
   </script>
 </body>
 </html>
