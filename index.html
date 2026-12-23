@@ -572,42 +572,87 @@
         btnVoiceToggle.textContent = voiceEnabled ? "VOZ: ON" : "VOZ: OFF";
         btnVoiceToggle.classList.toggle("active", voiceEnabled);
       }
+let speechQueueId = 0;
+    function stopSpeaking() {
+        speechQueueId += 1;
+        isSpeaking = false;
+        hudRing.classList.remove("speaking");
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+      }
 
+      function cleanForSpeech(text) {
+        return String(text || "")
+          .replace(/[*_#`>]/g, "")
+          .replace(/j[\s.\-]*a[\s.\-]*r[\s.\-]*v[\s.\-]*i[\s.\-]*s[\s.]*/gi, "Járvis ")
+          .replace(/\bjarvis\b/gi, "Járvis")
+          .replace(/\s+/g, " ")
+          .trim();
+      }  
       function speak(text, force) {
-        if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
-        try {
-          const synth = window.speechSynthesis;
-          const spokenText = String(text || "")
-            .replace(/j[\s.\-]*a[\s.\-]*r[\s.\-]*v[\s.\-]*i[\s.\-]*s[\s.]*/gi, "Járvis ")
-            .replace(/\bjarvis\b/gi, "Járvis");
-          const utter = new SpeechSynthesisUtterance(spokenText);
-          const voices = synth.getVoices ? synth.getVoices() : [];
-          const malePtVoice =
-            voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|microsoft)/i.test(v.name); }) ||
-            voices.find(function (v) { return /^pt/i.test(v.lang); });
-          if (malePtVoice) utter.voice = malePtVoice;
+     
+     if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
+        const synth = window.speechSynthesis;
+        stopSpeaking();
+        const myId = ++speechQueueId;
+
+        const cleaned = cleanForSpeech(text);
+        if (!cleaned) return;
+
+        const chunks = cleaned.match(/[^.!?\n]+[.!?\n]?/g) || [cleaned];
+        const voices = synth.getVoices ? synth.getVoices() : [];
+        const ptVoice =
+          voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|google português|microsoft)/i.test(v.name); }) ||
+          voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang); }) ||
+          voices.find(function (v) { return /^pt/i.test(v.lang); });
+
+        let idx = 0;
+        function speakNext() {
+          if (myId !== speechQueueId) return;
+          if (idx >= chunks.length) {
+            isSpeaking = false;
+            hudRing.classList.remove("speaking");
+            if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+            return;
+          }
+          const part = chunks[idx++].trim();
+          if (!part) { speakNext(); return; }
+
+          const utter = new SpeechSynthesisUtterance(part);
+          if (ptVoice) utter.voice = ptVoice;
+          utter.lang = "pt-BR";
           utter.rate = 1.28;
           utter.pitch = 0.88;
           utter.onstart = function () {
+            if (myId !== speechQueueId) return;
             isSpeaking = true;
             hudRing.classList.add("speaking");
             listeningLabel.textContent = "FALANDO";
           };
           utter.onend = function () {
-            isSpeaking = false;
-            hudRing.classList.remove("speaking");
-            if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+            if (myId !== speechQueueId) return;
+            speakNext();
           };
           utter.onerror = function (ev) {
+            if (myId !== speechQueueId) return;
             isSpeaking = false;
             hudRing.classList.remove("speaking");
-            setStatus("Falha TTS: " + (ev.error || "sem áudio"));
+            setStatus("Falha TTS: " + (ev && ev.error ? ev.error : "sem áudio"));
+            if (!isListening) listeningLabel.textContent = "AGUARDANDO";
           };
-          if (synth.paused) synth.resume();
-          synth.speak(utter);
-        } catch (err) {
-          setStatus("Erro TTS: " + err.message);
+          try {
+            if (synth.paused) synth.resume();
+            synth.speak(utter);
+          } catch (err) {
+            isSpeaking = false;
+            hudRing.classList.remove("speaking");
+            setStatus("Erro TTS: " + err.message);
+            if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+          }
         }
+        speakNext();    
       }
 
       if ("speechSynthesis" in window && window.speechSynthesis.addEventListener) {
