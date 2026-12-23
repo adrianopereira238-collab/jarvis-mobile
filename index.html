@@ -337,7 +337,9 @@
     </main>
 
     <section class="bottom-panel">
-      <div id="statusBox" class="status-box">Sistemas prontos.</div>
+   <div class="log-toolbar">
+        <button id="btnToggleLog" class="btn-log" type="button">MOSTRAR LOG</button>
+      </div>   <div id="statusBox" class="status-box">Sistemas prontos.</div>
       <form id="cmdForm" class="composer">
         <input id="cmdInput" type="text" placeholder="Digite um comando..." autocomplete="off" />
         <button id="btnSend" type="submit">ENVIAR</button>
@@ -916,6 +918,23 @@ let speechQueueId = 0;
       syncVoiceButton();
       syncMemBadge();
       refreshKeyState();
+      const btnToggleLog = document.getElementById("btnToggleLog");
+      function syncLogButton() {
+        if (!btnToggleLog || !statusBox) return;
+        const hidden = statusBox.classList.contains("hidden");
+        btnToggleLog.textContent = hidden ? "MOSTRAR LOG" : "OCULTAR LOG";
+      }
+      if (btnToggleLog && statusBox) {
+        statusBox.classList.add("hidden");
+        syncLogButton();
+        btnToggleLog.addEventListener("click", function () {
+          statusBox.classList.toggle("hidden");
+          syncLogButton();
+          if (!statusBox.classList.contains("hidden")) {
+            statusBox.scrollTop = statusBox.scrollHeight;
+          }
+        });
+      }
     })();
   </script>
   <script>
