@@ -5,20 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="google" content="notranslate" />
   <title>J.A.R.V.I.S.</title>
- <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#050912">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> 
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#050912">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root {
       --bg: #030a12;
-      --grid: rgba(0, 195, 255, 0.08);
+      --grid: rgba(0, 195, 255, 0.07);
       --cyan: #00d8ff;
-      --cyan-bright: #6ef0ff;
-      --panel: rgba(4, 18, 30, 0.9);
+      --cyan-bright: #7df3ff;
+      --teal: #1798b8;
+      --panel: rgba(4, 18, 30, 0.92);
       --text: #d9f6ff;
       --muted: #7ab4c9;
       --ok: #2ef2a0;
+      --warn: #ffbe55;
     }
 
     * {
@@ -35,7 +37,7 @@
       background-image:
         linear-gradient(to right, var(--grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
-        radial-gradient(circle at 50% 44%, rgba(0, 180, 255, 0.14) 0%, rgba(3, 10, 18, 0.96) 68%);
+        radial-gradient(circle at 50% 42%, rgba(23, 152, 184, 0.18) 0%, rgba(3, 10, 18, 0.97) 70%);
       background-size: 32px 32px, 32px 32px, 100% 100%;
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -50,7 +52,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 16px;
-      gap: 16px;
+      gap: 14px;
     }
 
     .header {
@@ -61,11 +63,28 @@
       gap: 10px;
     }
 
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .title {
       font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: 0.22em;
       color: var(--cyan);
+    }
+
+    .meta-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(4, 18, 30, 0.75);
     }
 
     .toolbar {
@@ -81,10 +100,10 @@
       touch-action: manipulation;
       background: var(--panel);
       color: var(--text);
-      border: 1px solid rgba(0, 216, 255, 0.5);
+      border: 1px solid rgba(0, 216, 255, 0.45);
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
+      padding: 9px 12px;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       cursor: pointer;
@@ -100,14 +119,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      padding: 8px 0;
+      gap: 14px;
+      padding: 4px 0;
     }
 
     .hud-ring {
       position: relative;
-      width: 240px;
-      height: 240px;
+      width: 236px;
+      height: 236px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -118,34 +137,36 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 8px dashed var(--cyan);
-      animation: spinSlow 24s linear infinite;
+      border: 3px solid rgba(0, 216, 255, 0.25);
+      border-top-color: var(--cyan);
+      border-bottom-color: var(--teal);
+      animation: spinSlow 18s linear infinite;
     }
 
     .ring-mid {
       position: absolute;
-      inset: 22px;
+      inset: 20px;
       border-radius: 50%;
-      border: 2px dotted rgba(110, 240, 255, 0.72);
-      animation: spinReverse 16s linear infinite;
+      border: 2px dotted rgba(125, 243, 255, 0.65);
+      animation: spinReverse 14s linear infinite;
     }
 
     .ring-arcs {
       position: absolute;
-      inset: 40px;
+      inset: 38px;
       border-radius: 50%;
-      border: 4px solid transparent;
+      border: 5px solid transparent;
       border-top-color: var(--cyan-bright);
-      border-right-color: var(--cyan);
-      animation: spinFast 8s linear infinite;
+      border-left-color: rgba(0, 216, 255, 0.6);
+      animation: spinFast 7s linear infinite;
     }
 
     .core-circle {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 138px;
+      height: 138px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 216, 255, 0.18) 0%, rgba(3, 16, 28, 0.95) 74%);
+      background: radial-gradient(circle, rgba(0, 216, 255, 0.16) 0%, rgba(3, 16, 28, 0.96) 76%);
       border: 2px solid var(--cyan);
       display: flex;
       flex-direction: column;
@@ -156,14 +177,14 @@
     }
 
     .core-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: 0.15em;
       color: var(--cyan-bright);
     }
 
     .core-state {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       letter-spacing: 0.18em;
       color: var(--muted);
     }
@@ -173,92 +194,54 @@
     }
 
     .listening-label {
-      font-size: 0.88rem;
-      letter-spacing: 0.25em;
+      font-size: 0.84rem;
+      letter-spacing: 0.22em;
       color: var(--cyan);
+    }
+
+    .timer-pill {
+      display: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      color: var(--warn);
+      border: 1px solid rgba(255, 190, 85, 0.5);
+      background: rgba(36, 24, 5, 0.8);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .timer-pill.active {
+      display: inline-flex;
     }
 
     @keyframes spinSlow { to { transform: rotate(360deg); } }
     @keyframes spinReverse { to { transform: rotate(-360deg); } }
     @keyframes spinFast { to { transform: rotate(360deg); } }
-    .hud-ring.speaking .ring-outer { animation-duration: 5s; }
-.hud-ring.speaking .ring-mid { animation-duration: 3.5s; }
-.hud-ring.speaking .ring-arcs { animation-duration: 1.8s; }
-.hud-ring.speaking .core-circle { animation: coreSnakeSpeak 1.4s ease-in-out infinite; transform-origin: center; }
-   @keyframes coreSnakeSpeak {
-     0%   { transform: rotate(0deg)   scaleX(1.06) scaleY(0.94); border-radius: 46% 54% 48% 52%; }
-     25%  { transform: rotate(90deg)  scaleX(0.94) scaleY(1.07); border-radius: 54% 46% 52% 48%; }
-     50%  { transform: rotate(180deg) scaleX(1.07) scaleY(0.93); border-radius: 47% 53% 54% 46%; }
-     75%  { transform: rotate(270deg) scaleX(0.95) scaleY(1.06); border-radius: 53% 47% 46% 54%; }
-     100% { transform: rotate(360deg) scaleX(1.06) scaleY(0.94); border-radius: 46% 54% 48% 52%; }
-   }
-.hud-ring.speaking {
-        transform: scale(1.3) !important;
-        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
-        filter: drop-shadow(0 0 26px rgba(0, 216, 255, 0.92));
-      }
-      .hud-ring.speaking .ring-outer {
-        animation: spinFast 2.4s linear infinite, hudRoboPulse 0.9s ease-in-out infinite;
-      }
-      .hud-ring.speaking .ring-mid {
-        animation: spinReverse 1.3s linear infinite;
-        stroke-dasharray: 18 10 6 14;
-      }
-      .hud-ring.speaking .ring-arcs {
-        animation: spinFast 0.75s linear infinite;
-        filter: drop-shadow(0 0 12px var(--cyan-bright));
-      }
-      .hud-ring.speaking .core-circle {
-        animation: coreRoboLock 0.45s steps(4, end) infinite;
-        filter: drop-shadow(0 0 16px rgba(110, 239, 255, 0.95));
-      }
-      @keyframes hudRoboPulse {
-        0%, 100% { transform: scale(1); }
-        50%      { transform: scale(1.045); }
-      }
-      @keyframes coreRoboLock {
-        0%   { transform: scale(1) rotate(0deg); }
-        25%  { transform: scale(1.03, 0.97) rotate(-2deg); }
-        50%  { transform: scale(0.98, 1.04) rotate(2deg); }
-        75%  { transform: scale(1.02, 0.99) rotate(-1deg); }
-        100% { transform: scale(1) rotate(0deg); }
-      }
+
     .hud-ring.speaking {
-  position: relative;
-}
+      transform: scale(1.16);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      filter: drop-shadow(0 0 22px rgba(0, 216, 255, 0.85));
+    }
 
-.hud-ring.speaking::before,
-.hud-ring.speaking::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(120, 220, 255, 0.45);
-  pointer-events: none;
-  opacity: 0;
-}
+    .hud-ring.speaking .ring-outer { animation-duration: 3.2s; }
+    .hud-ring.speaking .ring-mid { animation-duration: 2.1s; }
+    .hud-ring.speaking .ring-arcs { animation-duration: 1.1s; }
 
-.hud-ring.speaking::before {
-  animation: hudWaveOut 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
+    .hud-ring.speaking::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(125, 243, 255, 0.5);
+      animation: hudWaveOut 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
 
-.hud-ring.speaking::after {
-  animation: hudWaveOut 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.1s infinite;
-}
-
-@keyframes hudWaveOut {
-  0% {
-    transform: scale(0.96);
-    opacity: 0.65;
-  }
-  70% {
-    opacity: 0.18;
-  }
-  100% {
-    transform: scale(1.24);
-    opacity: 0;
-  }
-}
+    @keyframes hudWaveOut {
+      0% { transform: scale(0.96); opacity: 0.65; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
 
     .bottom-panel {
       position: relative;
@@ -270,16 +253,16 @@
 
     .status-box {
       background: var(--panel);
-      border: 1px solid rgba(0, 216, 255, 0.45);
+      border: 1px solid rgba(0, 216, 255, 0.42);
       border-radius: 12px;
       padding: 12px;
-      min-height: 88px;
-      max-height: 28vh;
+      min-height: 96px;
+      max-height: 30vh;
       overflow-y: auto;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.45;
       white-space: pre-wrap;
-      display: none;
+      display: block;
     }
 
     .composer {
@@ -313,7 +296,7 @@
 
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: #051626;
       border: 1px solid var(--cyan);
       border-radius: 14px;
@@ -337,13 +320,14 @@
       color: var(--muted);
     }
 
-    .modal input, .modal select {
+    .modal input, .modal select, .modal textarea {
       background: #020b14;
       border: 1px solid rgba(0, 216, 255, 0.45);
       border-radius: 8px;
       padding: 10px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      font-family: inherit;
     }
 
     .modal-actions {
@@ -357,10 +341,16 @@
 <body class="notranslate">
   <div class="app">
     <header class="header">
-      <div class="title">J.A.R.V.I.S.</div>
+      <div class="title-row">
+        <div class="title">J.A.R.V.I.S.</div>
+        <div id="memBadge" class="meta-badge">MEM: 0</div>
+      </div>
       <div class="toolbar">
         <button id="btnVoiceToggle" class="active" type="button">VOZ: ON</button>
         <button id="btnTestVoice" type="button">TESTAR VOZ</button>
+        <button id="btnTimer5" type="button">TIMER 5M</button>
+        <button id="btnNotes" type="button">NOTAS</button>
+        <button id="btnClearMem" type="button">LIMPAR MEM</button>
         <button id="btnConfig" type="button">CONFIG</button>
       </div>
     </header>
@@ -376,10 +366,11 @@
         </div>
       </div>
       <div id="listeningLabel" class="listening-label">AGUARDANDO</div>
+      <div id="timerPill" class="timer-pill">TIMER: 00:00</div>
     </main>
 
     <section class="bottom-panel">
-      <div id="statusBox" class="status-box">Chave não configurada. Abra CONFIG e salve sua chave Gemini.</div>
+      <div id="statusBox" class="status-box">Sistemas prontos.</div>
       <form id="cmdForm" class="composer">
         <input id="cmdInput" type="text" placeholder="Digite um comando..." autocomplete="off" />
         <button id="btnSend" type="submit">ENVIAR</button>
@@ -398,13 +389,27 @@
         Modelo
         <select id="modelField">
           <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
         </select>
       </label>
       <div class="modal-actions">
         <button id="btnListenOnce" type="button">OUVIR</button>
         <button id="btnCloseModal" type="button">FECHAR</button>
         <button id="btnSaveConfig" class="active" type="button">SALVAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notesModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h2>NOTAS LOCAIS</h2>
+      <label>
+        Bloco de manutenção / lembretes rápidos
+        <textarea id="notesField" rows="7" placeholder="Anote aqui..."></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="btnCloseNotes" type="button">FECHAR</button>
+        <button id="btnSaveNotes" class="active" type="button">SALVAR NOTAS</button>
       </div>
     </div>
   </div>
@@ -436,22 +441,67 @@
       const KEY_STORAGE = "jarvis_gemini_key";
       const MODEL_STORAGE = "jarvis_gemini_model";
       const VOICE_STORAGE = "jarvis_voice_enabled";
+      const HISTORY_STORAGE = "jarvis_chat_history_v1";
+      const NOTES_STORAGE = "jarvis_local_notes_v1";
+      const MAX_HISTORY_ITEMS = 24;
 
       const btnVoiceToggle = document.getElementById("btnVoiceToggle");
       const btnTestVoice = document.getElementById("btnTestVoice");
+      const btnTimer5 = document.getElementById("btnTimer5");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnClearMem = document.getElementById("btnClearMem");
       const btnConfig = document.getElementById("btnConfig");
       const btnListenOnce = document.getElementById("btnListenOnce");
       const btnCloseModal = document.getElementById("btnCloseModal");
       const btnSaveConfig = document.getElementById("btnSaveConfig");
+      const btnCloseNotes = document.getElementById("btnCloseNotes");
+      const btnSaveNotes = document.getElementById("btnSaveNotes");
       const configModal = document.getElementById("configModal");
+      const notesModal = document.getElementById("notesModal");
       const apiKeyField = document.getElementById("apiKeyField");
       const modelField = document.getElementById("modelField");
+      const notesField = document.getElementById("notesField");
       const statusBox = document.getElementById("statusBox");
       const coreState = document.getElementById("coreState");
       const listeningLabel = document.getElementById("listeningLabel");
       const hudRing = document.getElementById("hudRing");
+      const memBadge = document.getElementById("memBadge");
+      const timerPill = document.getElementById("timerPill");
       const cmdForm = document.getElementById("cmdForm");
       const cmdInput = document.getElementById("cmdInput");
+
+      function loadHistory() {
+        try {
+          const parsed = JSON.parse(readStore(HISTORY_STORAGE, "[]"));
+          return Array.isArray(parsed) ? parsed.slice(-MAX_HISTORY_ITEMS) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      let chatHistory = loadHistory();
+      let timerInterval = null;
+      let timerRemaining = 0;
+
+      function syncMemBadge() {
+        memBadge.textContent = "MEM: " + chatHistory.length;
+      }
+
+      function saveHistory() {
+        chatHistory = chatHistory.slice(-MAX_HISTORY_ITEMS);
+        writeStore(HISTORY_STORAGE, JSON.stringify(chatHistory));
+        syncMemBadge();
+      }
+
+      function renderHistoryBox(prefixMessage) {
+        const lines = chatHistory.map(function (item) {
+          const who = item.role === "user" ? "Você" : "J.A.R.V.I.S.";
+          return who + ": " + item.text;
+        });
+        if (prefixMessage) lines.push(prefixMessage);
+        statusBox.textContent = lines.join("\n\n");
+        statusBox.scrollTop = statusBox.scrollHeight;
+      }
 
       function setStatus(text) {
         statusBox.textContent = text;
@@ -475,25 +525,25 @@
         if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
         try {
           const synth = window.speechSynthesis;
-         const spokenText = String(text || "")
-        .replace(/j[\s.\-]*a[\s.\-]*r[\s.\-]*v[\s.\-]*i[\s.\-]*s[\s.]*/gi, "Járvis ")
-        .replace(/\bjarvis\b/gi, "Járvis");
+          const spokenText = String(text || "")
+            .replace(/j[\s.\-]*a[\s.\-]*r[\s.\-]*v[\s.\-]*i[\s.\-]*s[\s.]*/gi, "Járvis ")
+            .replace(/\bjarvis\b/gi, "Járvis");
           const utter = new SpeechSynthesisUtterance(spokenText);
           const voices = synth.getVoices ? synth.getVoices() : [];
           const malePtVoice =
             voices.find(function (v) { return /pt[-_]?BR/i.test(v.lang) && /(daniel|felipe|ricardo|male|masculino|homem|microsoft)/i.test(v.name); }) ||
             voices.find(function (v) { return /^pt/i.test(v.lang); });
           if (malePtVoice) utter.voice = malePtVoice;
-          utter.rate = 1.32;
-          utter.pitch = 0.85;
+          utter.rate = 1.28;
+          utter.pitch = 0.88;
           utter.onstart = function () {
-  hudRing.classList.add("speaking");
-  listeningLabel.textContent = "FALANDO";
-};
-utter.onend = function () {
-  hudRing.classList.remove("speaking");
-  if (!isListening) listeningLabel.textContent = "AGUARDANDO";
-};
+            hudRing.classList.add("speaking");
+            listeningLabel.textContent = "FALANDO";
+          };
+          utter.onend = function () {
+            hudRing.classList.remove("speaking");
+            if (!isListening) listeningLabel.textContent = "AGUARDANDO";
+          };
           utter.onerror = function (ev) {
             hudRing.classList.remove("speaking");
             setStatus("Falha TTS: " + (ev.error || "sem áudio"));
@@ -516,7 +566,11 @@ utter.onend = function () {
         if (key) {
           coreState.textContent = "ONLINE";
           coreState.classList.add("online");
-          setStatus("Sistemas prontos. Chave Gemini carregada.");
+          if (chatHistory.length > 0) {
+            renderHistoryBox();
+          } else {
+            setStatus("Sistemas prontos. Chave Gemini carregada.");
+          }
         } else {
           coreState.textContent = "STANDBY";
           coreState.classList.remove("online");
@@ -535,6 +589,41 @@ utter.onend = function () {
       function closeModal() {
         configModal.classList.remove("open");
         configModal.setAttribute("aria-hidden", "true");
+      }
+
+      function openNotes() {
+        notesField.value = readStore(NOTES_STORAGE, "");
+        notesModal.classList.add("open");
+        notesModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeNotes() {
+        notesModal.classList.remove("open");
+        notesModal.setAttribute("aria-hidden", "true");
+      }
+
+      function startTimer(seconds) {
+        if (timerInterval) clearInterval(timerInterval);
+        timerRemaining = seconds;
+        timerPill.classList.add("active");
+
+        function tick() {
+          const mins = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
+          const secs = String(timerRemaining % 60).padStart(2, "0");
+          timerPill.textContent = "TIMER: " + mins + ":" + secs;
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerPill.classList.remove("active");
+            const alertMsg = "Temporizador concluído.";
+            setStatus(alertMsg);
+            speak(alertMsg, true);
+            return;
+          }
+          timerRemaining -= 1;
+        }
+        tick();
+        timerInterval = setInterval(tick, 1000);
       }
 
       function startListening() {
@@ -579,6 +668,17 @@ utter.onend = function () {
         }
       }
 
+      function buildContents(prompt) {
+        const contents = chatHistory.map(function (item) {
+          return {
+            role: item.role === "assistant" ? "model" : "user",
+            parts: [{ text: item.text }]
+          };
+        });
+        contents.push({ role: "user", parts: [{ text: prompt }] });
+        return contents;
+      }
+
       async function sendToGemini(prompt) {
         const key = readStore(KEY_STORAGE, "").trim();
         const model = readStore(MODEL_STORAGE, "gemini-3.5-flash-lite");
@@ -589,7 +689,7 @@ utter.onend = function () {
         }
 
         listeningLabel.textContent = "PROCESSANDO";
-        setStatus("Você: " + prompt + "\n\nConsultando Gemini...");
+        renderHistoryBox("Você: " + prompt + "\n\nConsultando Gemini...");
 
         try {
           const endpoint =
@@ -598,17 +698,22 @@ utter.onend = function () {
             ":generateContent?key=" +
             encodeURIComponent(key);
 
-         const userName = (readStore("jarvis_user_name", "") || "").trim() || "SENHOR ADRIANO";
-const systemPrompt = "És o Jarvis, assistente pessoal. Trata o utilizador por " + userName + " quando fizer sentido, mas só cumprimenta com 'Olá, ' na primeira mensagem da conversa. Em respostas seguintes, vai direto ao assunto sem repetir saudação nem o nome.";      
+          const isFirstTurn = chatHistory.length === 0;
+          const systemPrompt =
+            "Você é o J.A.R.V.I.S., assistente pessoal para rotinas e manutenção. " +
+            (isFirstTurn
+              ? "Na primeira resposta, cumprimente brevemente o Adriano. "
+              : "Não repita saudação nem o nome do usuário. ") +
+            "Responda em português do Brasil de forma objetiva.";
 
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents: buildContents(prompt)
+            })
+          });
 
           const data = await response.json();
           if (!response.ok) {
@@ -623,10 +728,14 @@ const systemPrompt = "És o Jarvis, assistente pessoal. Trata o utilizador por "
               data.candidates[0].content.parts[0] &&
               data.candidates[0].content.parts[0].text) ||
             "Sem resposta.";
-          setStatus("Você: " + prompt + "\n\nJ.A.R.V.I.S.: " + reply);
+
+          chatHistory.push({ role: "user", text: prompt });
+          chatHistory.push({ role: "assistant", text: reply });
+          saveHistory();
+          renderHistoryBox();
           speak(reply.slice(0, 320), false);
         } catch (err) {
-          setStatus("Erro na API: " + err.message);
+          renderHistoryBox("Erro na API: " + err.message);
         } finally {
           listeningLabel.textContent = "AGUARDANDO";
         }
@@ -649,6 +758,25 @@ const systemPrompt = "És o Jarvis, assistente pessoal. Trata o utilizador por "
         speak(msg, true);
       });
 
+      btnTimer5.addEventListener("click", function () {
+        startTimer(300);
+        setStatus("Temporizador de 5 minutos iniciado.");
+      });
+
+      btnNotes.addEventListener("click", openNotes);
+      btnCloseNotes.addEventListener("click", closeNotes);
+      btnSaveNotes.addEventListener("click", function () {
+        writeStore(NOTES_STORAGE, notesField.value);
+        closeNotes();
+        setStatus("Notas locais salvas.");
+      });
+
+      btnClearMem.addEventListener("click", function () {
+        chatHistory = [];
+        saveHistory();
+        setStatus("Memória de conversa limpa.");
+      });
+
       btnConfig.addEventListener("click", openModal);
       btnCloseModal.addEventListener("click", closeModal);
       btnListenOnce.addEventListener("click", function () {
@@ -658,6 +786,9 @@ const systemPrompt = "És o Jarvis, assistente pessoal. Trata o utilizador por "
 
       configModal.addEventListener("click", function (e) {
         if (e.target === configModal) closeModal();
+      });
+      notesModal.addEventListener("click", function (e) {
+        if (e.target === notesModal) closeNotes();
       });
 
       btnSaveConfig.addEventListener("click", function () {
@@ -681,15 +812,16 @@ const systemPrompt = "És o Jarvis, assistente pessoal. Trata o utilizador por "
       hudRing.addEventListener("click", startListening);
 
       syncVoiceButton();
+      syncMemBadge();
       refreshKeyState();
     })();
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
