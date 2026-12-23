@@ -473,6 +473,9 @@
       let voiceEnabled = readStore(VOICE_STORAGE, "1") !== "0";
       let recognition = null;
       let isListening = false;
+      let continuousMode = true;
+let wakeWordEnabled = true;
+let awakeUntil = 0;
       let isSpeaking = false;
 
       // HUD Canvas renderer
@@ -762,11 +765,22 @@ let speechQueueId = 0;
 
         recognition.onstart = function () {
           isListening = true;
-          listeningLabel.textContent = "OUVINDO";
-        };
+       recognition.onresult = function (event) {
+  const transcript = event.results[0][0].transcript.trim();
+  const lower = transcript.toLowerCase();
+  const now = Date.now();
+  const hasWake = /\b(ei\s+)?jarvis\b/i.test(lower);
 
-        recognition.onresult = function (event) {
-          const transcript = event.results[0][0].transcript;
+  if (wakeWordEnabled && !hasWake && now > awakeUntil) {
+    setStatus("Aguardando 'Jarvis'...");
+    return;
+  }
+
+  const cleaned = transcript.replace(/^(ei,?\s*)?jarvis[,:\s-]*/i, "").trim() || transcript;
+  awakeUntil = now + 15000;
+  cmdInput.value = cleaned;
+  sendToGemini(cleaned);
+};
           cmdInput.value = transcript;
           sendToGemini(transcript);
         };
@@ -776,6 +790,18 @@ let speechQueueId = 0;
         };
 
         recognition.onend = function () {
+  isListening = false;
+  listeningLabel.textContent = isSpeaking ? "FALANDO" : "AGUARDANDO";
+
+  if (continuousMode && !isSpeaking && document.visibilityState === "visible") {
+    clearTimeout(window._jarvisRestartTimer);
+    window._jarvisRestartTimer = setTimeout(() => {
+      if (!isListening && !isSpeaking && recognition) {
+        try { recognition.start(); } catch (e) {}
+      }
+    }, 600);
+  }
+};
           isListening = false;
           listeningLabel.textContent = isSpeaking ? "FALANDO" : "AGUARDANDO";
         };
@@ -917,7 +943,25 @@ if (reminderCmd) {
         }
         speak(msg, true);
       });
-
+const _origSpeak = window.speak;
+if (typeof _origSpeak === "function") {
+  window.speak = function (...args) {
+    const res = _origSpeak.apply(this, args);
+    const pollEnd = setInterval(() => {
+      if (!window.speechSynthesis || !window.speechSynthesis.speaking) {
+        clearInterval(pollEnd);
+        isSpeaking = false;
+        awakeUntil = Date.now() + 15000;
+        if (continuousMode && document.visibilityState === "visible" && recognition && !isListening) {
+          setTimeout(() => {
+            try { recognition.start(); } catch (e) {}
+          }, 450);
+        }
+      }
+    }, 200);
+    return res;
+  };
+}
       btnTimer5.addEventListener("click", function () {
         startTimer(300);
         setStatus("Temporizador de 5 minutos iniciado.");
