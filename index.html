@@ -922,13 +922,16 @@ let speechQueueId = 0;
         if (key) setStatus("Configuração salva com sucesso.");
       });
 
-      cmdForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const text = cmdInput.value.trim();
-        if (!text) return;
-        cmdInput.value = "";
-        sendToGemini(text);
-      });
+      
+    cmdForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = cmdInput.value.trim();
+      if (!text) return;
+      cmdInput.value = "";
+      if (typeof handleLocalJarvisCommand === "function" && handleLocalJarvisCommand(text)) return;
+      sendToGemini(text);
+    });
+      
 
       hudRing.addEventListener("click", startListening);
 
