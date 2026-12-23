@@ -15,27 +15,28 @@
       try { audioCtx.close(); } catch {}
       audioCtx = null;
     }
-    if ("speechSynthesis" in window) {
-      try { speechSynthesis.cancel(); } catch {}
-    }
     const banner = document.getElementById("jarvis-alarm-banner");
     if (banner) banner.remove();
   }
 
-  function playLongBeep(durationMs = 8000) {
+  async function playLongBeep(durationMs = 8000) {
     stopAlarm();
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
 
     try {
       audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
+
       const triggerPulse = () => {
-        if (!audioCtx) return;
+        if (!audioCtx || audioCtx.state !== "running") return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "triangle";
         osc.frequency.value = 880;
-        gain.gain.value = 0.18;
+        gain.gain.value = 0.22;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
@@ -100,17 +101,15 @@
     const text = (e.detail && e.detail.text) || "Compromisso";
     showBanner(text);
     playLongBeep(8000);
-
-    if ("speechSynthesis" in window) {
-      try {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "pt-BR";
-        speechSynthesis.speak(utter);
-      } catch {}
+    if ("vibrate" in navigator) {
+      try { navigator.vibrate([400, 200, 400, 200, 600]); } catch {}
     }
   });
 
-  window.JarvisAlarmBridge = { stop: stopAlarm, test: (t = "Teste de alarme") => {
-    window.dispatchEvent(new CustomEvent("jarvis:reminder-due", { detail: { text: t } }));
-  }};
+  window.JarvisAlarmBridge = {
+    stop: stopAlarm,
+    test: (t = "Teste de alarme") => {
+      window.dispatchEvent(new CustomEvent("jarvis:reminder-due", { detail: { text: t } }));
+    }
+  };
 })();
