@@ -947,18 +947,18 @@ if (localFn && localFn(text)) return;
         const hidden = statusBox.classList.contains("hidden");
         btnToggleLog.textContent = hidden ? "MOSTRAR LOG" : "OCULTAR LOG";
       }
-      if (btnToggleLog && statusBox) {
-        statusBox.classList.add("hidden");
-        syncLogButton();
-        btnToggleLog.addEventListener("click", function () {
-          statusBox.classList.toggle("hidden");
-          syncLogButton();
-          if (!statusBox.classList.contains("hidden")) {
-            statusBox.scrollTop = statusBox.scrollHeight;
-          }
-        });
-      }
-    })();
+  if (btnToggleLog && statusBox) {
+  statusBox.classList.add("hidden");
+  syncLogButton();
+  btnToggleLog.addEventListener("click", function () {
+    statusBox.classList.toggle("hidden");
+    syncLogButton();
+    if (!statusBox.classList.contains("hidden")) {
+      statusBox.scrollTop = statusBox.scrollHeight;
+    }
+  });
+}
+
 const REMINDER_STORAGE_KEY = "jarvis_active_reminder_v1";
 let localReminderTimeout = null;
 
