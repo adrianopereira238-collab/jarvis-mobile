@@ -582,7 +582,7 @@
         statusBox.textContent = text;
         statusBox.scrollTop = statusBox.scrollHeight;
       }
-
+window.jarvisSetStatus = setStatus;
       window.onerror = function (msg, _src, line) {
         setStatus("Erro JS (linha " + line + "): " + msg);
       };
@@ -678,7 +678,7 @@ let speechQueueId = 0;
         window.speechSynthesis.addEventListener("voiceschanged", function () {
           window.speechSynthesis.getVoices();
         });
-      }
+    window.jarvisSpeak = speak;
 
       function refreshKeyState() {
         const key = readStore(KEY_STORAGE, "").trim();
@@ -768,7 +768,9 @@ let speechQueueId = 0;
         recognition.onresult = function (event) {
           const transcript = event.results[0][0].transcript;
           cmdInput.value = transcript;
-          sendToGemini(transcript);
+        const localFn = window.handleLocalJarvisCommand;
+if (localFn && localFn(transcript)) return;
+sendToGemini(transcript);  
         };
 
         recognition.onerror = function (event) {
@@ -1042,17 +1044,33 @@ window.handleLocalJarvisCommand = function(text) {
   return false;
 };
 
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) checkPendingJarvisReminder();
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) {
+    try {
+      const raw = localStorage.getItem("jarvis_active_reminder_v1");
+      if (raw) {
+        const item = JSON.parse(raw);
+        if (item && item.endTime) scheduleReminderCheck(item);
+      }
+    } catch (_) {}
+  }
 });
-window.addEventListener("focus", checkPendingJarvisReminder);
-checkPendingJarvisReminder();  </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+window.addEventListener("focus", function () {
+  try {
+    const raw = localStorage.getItem("jarvis_active_reminder_v1");
+    if (raw) {
+      const item = JSON.parse(raw);
+      if (item && item.endTime) scheduleReminderCheck(item);
     }
+  } catch (_) {}
+});
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+
+
   </script>
 </body>
 </html>
