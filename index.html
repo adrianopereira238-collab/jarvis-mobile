@@ -806,6 +806,18 @@ let speechQueueId = 0;
           setStatus("Chave não configurada. Abra CONFIG e salve sua chave Gemini.");
           return;
         }
+        const reminderCmd = window.JarvisReminders?.parseCommand?.(prompt);
+if (reminderCmd) {
+  const saved = window.JarvisReminders.set(reminderCmd.text, reminderCmd.dueAt);
+  const horaFmt = new Date(saved?.dueAt || reminderCmd.dueAt).toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  const aviso = `Lembrete agendado para ${horaFmt}: ${reminderCmd.text}`;
+  renderHistoryBox(`Você: ${prompt}\n\n${aviso}`);
+  setStatus(aviso);
+  return;
+}
 
         listeningLabel.textContent = "PROCESSANDO";
         renderHistoryBox("Você: " + prompt + "\n\nConsultando Gemini...");
