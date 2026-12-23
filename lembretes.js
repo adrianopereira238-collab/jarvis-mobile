@@ -62,14 +62,16 @@
     if (reminderTimer) {
       clearTimeout(reminderTimer);
       reminderTimer = null;
-    }
-    saveReminder(null);
-  }
-
-  function parseReminderCommand(input) {
+ function parseReminderCommand(input) {
     if (!input) return null;
-    const match = input.trim().match(/^lembrar\s+(\d{1,2}):(\d{2})(?:\s+(.*))?$/i);
-    if (!match) return null;
+    const raw = String(input).trim();
+
+    // Aceita: "lembrar 12:30 texto", "alarmar as 12:30", "alarme às 12h30 teste", "teste 12:30"
+    let match = raw.match(/^(?:lembrar|alarmar|alarme|teste)(?:\s+(?:as|às|para|em))?\s+(\d{1,2})[:h](\d{2})(?:\s+(.*))?$/i);
+    if (!match) {
+      match = raw.match(/\b(\d{1,2})[:h](\d{2})\b/);
+      if (!match || !/(lembr|alarm|test)/i.test(raw)) return null;
+    }
 
     const hours = Number(match[1]);
     const minutes = Number(match[2]);
@@ -82,7 +84,14 @@
       target.setDate(target.getDate() + 1);
     }
 
+    const extraText = (match[3] || "").replace(/^(?:as|às|para|em)\s+/i, "").trim();
+    const defaultLabel = /test/i.test(raw) ? "Alarme de teste" : "Lembrete local";
+
     return {
+      text: extraText || defaultLabel,
+      dueAt: target.getTime()
+    };
+  }
       text: (match[3] || "Lembrete local").trim(),
       dueAt: target.getTime()
     };
