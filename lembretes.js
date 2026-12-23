@@ -1,4 +1,3 @@
-
 (() => {
   const STORAGE_KEY = "jarvis_active_reminder_v1";
   let reminderTimer = null;
@@ -71,11 +70,10 @@
     if (!input) return null;
     const raw = String(input).trim();
 
-    let match = raw.match(/^(?:lembrar|alarmar|alarme|teste)(?:\s+(?:as|às|para|em))?\s+(\d{1,2})[:h](\d{2})(?:\s+(.*))?$/i);
-    if (!match) {
-      match = raw.match(/\b(\d{1,2})[:h](\d{2})\b/);
-      if (!match || !/(lembr|alarm|test)/i.test(raw)) return null;
-    }
+    const match = raw.match(
+      /^(?:lembrar|alarmar|alarme|teste)(?:\s+(?:as|às|para|em))?\s+(\d{1,2})[:h](\d{2})(?:\s+(?:o\s+alarme|o\s+lembrete|de\s+|para\s+|que\s+)?(.*))?$/i
+    );
+    if (!match) return null;
 
     const hours = Number(match[1]);
     const minutes = Number(match[2]);
@@ -88,7 +86,9 @@
       target.setDate(target.getDate() + 1);
     }
 
-    const extraText = (match[3] || "").replace(/^(?:as|às|para|em)\s+/i, "").trim();
+    const extraText = (match[3] || "")
+      .replace(/^(?:as|às|para|em|de)\s+/i, "")
+      .trim();
     const defaultLabel = /test/i.test(raw) ? "Alarme de teste" : "Lembrete local";
 
     return {
